@@ -1,28 +1,28 @@
--- Q40
+-- Q40ok
+
 
 SELECT goal_time, player_name
 FROM goals
-WHERE player_name IS NOT NULL
-  AND id IN (
-      SELECT id
-      FROM goals
-      WHERE player_name IS NOT NULL
-  );
+WHERE id IN (
+    SELECT id
+    FROM goals
+    WHERE player_name <> 'オウンゴール'
+);
 
 
--- Q41
 
-SELECT goal_time, name
-FROM goals
-WHERE name IS NOT NULL
-  AND id IN (
-      SELECT id
-      FROM goals
-      WHERE name IS NOT NULL
-  );
+-- Q41ok
 
 
--- Q42
+SELECT g1.goal_time, g1.player_name
+FROM goals g1
+JOIN goals g2
+  ON g1.id = g2.id
+WHERE g1.player_name <> 'オウンゴール';
+
+
+
+-- Q42ok
 
 SELECT t.position, t.max_height, p.name, p.club
 FROM (
@@ -35,22 +35,24 @@ JOIN players p
  AND p.height = t.max_height;
 
 
--- Q43
+-- Q43ok
 
-SELECT position,
-       (SELECT MAX(height)
+
+SELECT p1.position,
+       (SELECT MAX(p2.height)
         FROM players p2
         WHERE p2.position = p1.position) AS max_height,
-       name
+       p1.name
 FROM players p1
-WHERE height = (
-    SELECT MAX(height)
+WHERE p1.height = (
+    SELECT MAX(p3.height)
     FROM players p3
     WHERE p3.position = p1.position
 );
 
 
--- Q44
+
+-- Q44ok
 
 SELECT 
     uniform_num, 
@@ -61,8 +63,7 @@ FROM players
 WHERE height < (SELECT AVG(height) FROM players);
 
 
--- Q45
-
+-- Q45ok
 SELECT 
     group_name,
     MAX(ranking) AS max_rank,
@@ -72,8 +73,7 @@ GROUP BY group_name
 HAVING (MAX(ranking) - MIN(ranking)) > 50;
 
 
--- Q46
-
+-- Q46ok
 
 SELECT '1980' AS 誕生年, COUNT(id) AS 人数
 FROM players
@@ -84,7 +84,7 @@ FROM players
 WHERE birth_year = 1981;
 
 
--- Q47
+-- Q47ok
 
 SELECT id, position, name, height, weight, '身長>195' AS 条件
 FROM players
