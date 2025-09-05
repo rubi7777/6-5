@@ -1,98 +1,118 @@
--- Q40ok
+-- Q40
+SELECT
+    g.id,
+    g.goal_time,
+    (
+        SELECT p.name
+        FROM players p
+        WHERE p.id = g.player_id
+    ) AS player_name
+FROM goals g
+WHERE g.player_id IS NOT NULL;
 
 
-SELECT goal_time, player_name
-FROM goals
-WHERE id IN (
-    SELECT id
-    FROM goals
-    WHERE player_name <> 'オウンゴール'
-);
+-- Q41
+SELECT 
+    g.id,
+    g.goal_time,
+    p.name
+FROM goals AS g
+JOIN players AS p 
+    ON g.player_id = p.id;
 
 
-
--- Q41ok
-
-
-SELECT g1.goal_time, g1.player_name
-FROM goals g1
-JOIN goals g2
-  ON g1.id = g2.id
-WHERE g1.player_name <> 'オウンゴール';
-
-
-
--- Q42ok
-
-SELECT t.position, t.max_height, p.name, p.club
+-- Q42
+SELECT 
+    t.position,
+    t.max_height AS 最大身長,
+    p.name,
+    p.club
 FROM (
     SELECT position, MAX(height) AS max_height
     FROM players
     GROUP BY position
 ) AS t
-JOIN players p
-  ON p.position = t.position
- AND p.height = t.max_height;
+JOIN players AS p
+    ON p.position = t.position
+   AND p.height   = t.max_height
+ORDER BY t.position;
 
 
--- Q43ok
-
-
-SELECT p1.position,
-       (SELECT MAX(p2.height)
-        FROM players p2
-        WHERE p2.position = p1.position) AS max_height,
-       p1.name
-FROM players p1
-WHERE p1.height = (
+-- Q43
+SELECT
+    p.position,
+    /* SELECT句の副問い合わせで各ポジションの最大身長を取得 */
+    (
+        SELECT MAX(p2.height)
+        FROM players AS p2
+        WHERE p2.position = p.position
+    ) AS 最大身長,
+    p.name AS 名前
+FROM players AS p
+/* その最大身長の選手だけに絞る相関サブクエリ */
+WHERE p.height = (
     SELECT MAX(p3.height)
-    FROM players p3
-    WHERE p3.position = p1.position
+    FROM players AS p3
+    WHERE p3.position = p.position
 );
 
 
-
--- Q44ok
-
-SELECT 
-    uniform_num, 
-    position, 
-    name, 
+-- Q44
+SELECT
+    uniform_num,
+    position,
+    name,
     height
 FROM players
-WHERE height < (SELECT AVG(height) FROM players);
+WHERE height < (
+    SELECT AVG(height) 
+    FROM players
+);
 
 
--- Q45ok
-SELECT 
+-- Q45
+SELECT
     group_name,
-    MAX(ranking) AS max_rank,
-    MIN(ranking) AS min_rank
-FROM groups
+    MAX(ranking) AS `MAX(ranking)`,
+    MIN(ranking) AS `MIN(ranking)`
+FROM countries
 GROUP BY group_name
-HAVING (MAX(ranking) - MIN(ranking)) > 50;
+HAVING MAX(ranking) - MIN(ranking) > 50;
 
 
--- Q46ok
-
-SELECT '1980' AS 誕生年, COUNT(id) AS 人数
+-- Q46
+SELECT 
+    '1980' AS 誕生年, 
+    COUNT(id) AS `COUNT(id)`
 FROM players
-WHERE birth_year = 1980
-UNION
-SELECT '1981' AS 誕生年, COUNT(id) AS 人数
+WHERE birth BETWEEN '1980-01-01' AND '1980-12-31'
+
+UNION ALL
+
+SELECT 
+    '1981', 
+    COUNT(id)
 FROM players
-WHERE birth_year = 1981;
+WHERE birth BETWEEN '1981-01-01' AND '1981-12-31';
 
-
--- Q47ok
-
-SELECT id, position, name, height, weight, '身長>195' AS 条件
+-- Q47
+SELECT 
+    id,
+    position,
+    name,
+    height,
+    weight
 FROM players
 WHERE height > 195
+
 UNION ALL
-SELECT id, position, name, height, weight, '体重>95' AS 条件
+
+SELECT 
+    id,
+    position,
+    name,
+    height,
+    weight
 FROM players
-WHERE weight > 95;
-
-
-
+WHERE weight > 95
+ORDER BY id;
